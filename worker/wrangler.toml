@@ -1,0 +1,10 @@
+name = "narrative-rotation-radar-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+COINGECKO_API_TIER = "demo"
+ALLOWED_ORIGINS = "https://yourusername.github.io,http://localhost:3000,http://localhost:5173"
+
+# Set your secret API key via CLI (never commit to git):
+# npx wrangler secret put COINGECKO_API_KEY
