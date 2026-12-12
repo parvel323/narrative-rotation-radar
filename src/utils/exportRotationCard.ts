@@ -250,9 +250,9 @@ export async function downloadRotationCardPng(
   const borderHairline = isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)';
   const textPrimary = isLight ? '#0F172A' : '#F8FAFC';
   const textMuted = isLight ? '#64748B' : '#8A8F98';
-  const emeraldAccent = '#10B981';
-  const coralAccent = '#EF4444';
-  const amberAccent = '#F5B841';
+  const emeraldAccent = isLight ? '#047857' : '#10B981';
+  const coralAccent = isLight ? '#B91C1C' : '#EF4444';
+  const amberAccent = isLight ? '#B45309' : '#F5B841';
 
   // 1. Page Background & Ambient Glow
   ctx.fillStyle = pageBg;

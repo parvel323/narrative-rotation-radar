@@ -280,7 +280,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[var(--bg-app-gradient)] text-[var(--text-secondary)] flex flex-col selection:bg-[var(--accent-amber)] selection:text-black pb-16 md:pb-0">
+    <div className="theme-aware min-h-screen w-full bg-[var(--bg-app-gradient)] text-[var(--text-secondary)] flex flex-col selection:bg-[var(--accent-amber)] selection:text-black pb-16 md:pb-0">
       {/* ONE Sticky Wrapper for Header & Ticker */}
       <div className="sticky top-0 z-[100] w-full bg-[var(--bg-header)] backdrop-blur-md border-b border-[rgba(255,255,255,0.08)]">
         <header className="h-14 w-full px-3 sm:px-4 flex items-center justify-between gap-3">

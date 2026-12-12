@@ -1,97 +1,114 @@
 # Narrative Rotation Radar
 
-**Narrative Rotation Radar** is a real-time Solana sector and narrative flow dashboard built for the **CoinGecko × Superteam Hackathon** (Track: Analytics, Data & Media).
+**Narrative Rotation Radar** is a Solana narrative and sector-flow dashboard built by **Pavel ([@IParvel56536](https://x.com/IParvel56536))** for the **CoinGecko × Superteam Solana Hackathon** (Track: **Long Tail: Analytics, Data & Media**).
 
-It visualizes which Solana narratives are experiencing capital inflows and outflows across **Solana Memes, Pump.fun, BONK.fun, AI Agents, AI Memes, DePIN, RWA, Solana DeFi, Liquid Staking, Gaming, DEX & AMMs, and Perpetuals**, lets you drill into the underlying Solana tokens in every category, and generates a one-click PNG snapshot for sharing on X.
+It shows where capital is moving across Solana narratives, in USD, with timestamps in **UTC**.
 
-> **Data only. Not financial advice.**
+**Live demo:** [https://narrative-rotation-radar.vercel.app](https://narrative-rotation-radar.vercel.app)
 
----
+> Data only. Not financial advice.
 
-## How CoinGecko API is used
+## Overview
 
-Narrative Rotation Radar queries the CoinGecko API (v3) and GeckoTerminal API strictly through a server-side proxy (`server.ts` locally / `worker/src/index.ts` on Cloudflare Workers) so `COINGECKO_API_KEY` never touches browser code:
+The dashboard reads one CoinGecko markets snapshot of the Solana ecosystem and one GeckoTerminal trending-pools feed, then groups those tokens into narrative sectors. Bubble size, tables, and the rotation card all use that same snapshot. Logos come from CoinGecko coin images and GeckoTerminal pool images.
 
-1. **Category Discovery (`/coins/categories/list`)**: Discovers and validates active CoinGecko category IDs (`solana-meme-coins`, `pump-fun`, `letsbonk-fun-ecosystem`, `ai-agents`, `ai-meme-coins`, `depin`, `real-world-assets-rwa`, `decentralized-finance-defi`, `liquid-staking-tokens`, `gaming`, `decentralized-exchange`, `decentralized-perpetuals`).
-2. **Sector Aggregates (`/coins/categories`)**: Fetches category-level market cap, 24h volume, and 24h market-cap change metadata.
-3. **Token-Level Markets & 7d Momentum (`/coins/markets?vs_currency=usd&category=<id>&price_change_percentage=24h,7d`)**: Retrieves constituent tokens with spot prices, 24h & 7d percentage changes, 24h trading volume, and market cap for both the **24h / 7d** radar toggle and the **Sector Token Inspector** table.
-4. **Solana Onchain DEX Pulse (`api.geckoterminal.com/api/v2/networks/solana/trending_pools`)**: Streams trending Solana liquidity pools, DEX venue names (Raydium, PumpSwap, Orca, etc.), 24h pool volume, liquidity reserves, and transaction counts.
+## Key features
 
----
+- **Overview.** Headline stats (sector count, combined market cap, combined 24h volume, timeframe leader), a live rotation sentence, and a sector market-share bar.
+- **Radar.** Bubble map sized by Solana market cap or 24h volume, colored by inflow and outflow, with a market-breadth bar, a numeric table, and 1H / 24H / 7D / 14D / 30D / 1Y windows.
+- **Rotation / Quadrant.** Short-window vs long-window scatter (1H vs 24H, 24H vs 7D, 7D vs 30D, 30D vs 1Y) plus a Top 3 inflow / Top 3 outflow card.
+- **Tokens.** Click a sector to inspect its Solana tokens: price, window change, 24h volume, and market cap, with search and column sorting.
+- **On-chain DEX Pulse.** Top trending Solana pools from GeckoTerminal: venue, price, 24h volume, reserves, and transaction count.
+- **PNG share card.** One-click export of the rotation card, with CoinGecko attribution and `Narrative Rotation Radar by @IParvel56536`.
+- **Midnight, Dark, and Light themes.** The welcome screen stays dark. Light mode uses light surfaces, dark text, and higher-contrast status pills.
 
-## How Solana is used
+## Data sources
 
-Cross-chain categories such as **AI Agents, DePIN, RWA, DeFi, Gaming, and Liquid Staking** contain assets from many blockchains on CoinGecko. To isolate **Solana-specific** capital rotation:
+Market data and token logos are **CoinGecko and GeckoTerminal only**. The browser never receives `COINGECKO_API_KEY`.
 
-1. **Solana Asset Indexing (`/coins/list?include_platform=true` + `solana-ecosystem`)**: The backend proxy builds a verified index of Solana SPL tokens (tokens with a `platforms.solana` mint address plus the `solana-ecosystem` category).
-2. **Solana-Filtered Sector Aggregation**: Every cross-chain narrative category is filtered down to its Solana-deployed tokens before calculating sector market cap, 24h volume, and market-cap-weighted **24h** and **7d** rotation percentages.
-3. **Native Solana Launchpads & Memes**: Native Solana categories (`solana-meme-coins`, `pump-fun`, `letsbonk-fun-ecosystem`) are tracked directly alongside Solana-filtered narratives, paired with live onchain Solana DEX pool activity from GeckoTerminal.
+On mount, `App.tsx` starts exactly two requests in parallel. Both are implemented in `src/services/radarApi.ts`. Opening a sector does not add a third markets call: the token table is read from the radar snapshot.
 
----
+**Call 1 — CoinGecko Solana universe.** `fetchRadarData` asks the Express proxy for `GET /api/radar` (optional `?refresh=1`). If the proxy is down, the browser calls this URL directly:
 
-## Features
+```
+GET https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=250&page=1&sparkline=false&price_change_percentage=1h,24h,7d,14d,30d,1y
+```
 
-- **Solana Sector Radar (Bubble Map & Matrix)**: Deterministic non-overlapping bubble radar where bubble size represents **Market Cap** or **24h Volume**, color encodes direction (**emerald inflow** vs **crimson outflow**), and a **24h / 7d** toggle updates all metrics smoothly. Includes a switchable **Matrix** table view.
-- **Click-to-Inspect Solana Tokens**: Click any sector bubble or row to inspect its top Solana tokens (price, 24h %, 7d %, 24h volume, market cap) with live search, column sorting, and a **Load Top 50** drilldown.
-- **Today's Rotation Card**: Automatically ranks the **Top 3 Inflow** and **Top 3 Outflow** Solana sectors, with one-click **Download PNG** (1200×675 Twitter-ready canvas render), **Share on X** prefilled post link, and **Copy Post**.
-- **Attribution & Compliance**: Every card and exported image displays `"Narrative Rotation Radar by @IParvel56536"` and `"Data: CoinGecko"`, with `"Data only. Not financial advice."` in the footer.
+That is `CG_SOLANA_BATCH_URL`. The proxy serves the same markets query. With `COINGECKO_API_TIER=pro` and a server key it uses `https://pro-api.coingecko.com/api/v3` and `x-cg-pro-api-key`. The demo tier uses `https://api.coingecko.com/api/v3` and `x-cg-demo-api-key`. With no key, the public host is used and no key header is sent. `buildRadarFromMarkets` in `src/utils/sectorClassifier.ts` turns that one payload into every sector.
 
----
+**Call 2 — GeckoTerminal DEX pulse.** `fetchTrendingPools` asks the proxy for `GET /api/gt/trending`. If the proxy is down, the browser calls:
 
-## Setup & Deployment Steps
+```
+GET https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1&include=base_token,quote_token
+```
 
-### 1. Local Development
+That is `GT_TRENDING_URL`. The UI keeps the first 10 pools. Pool links point at `https://www.geckoterminal.com/solana/pools/{address}`.
+
+PNG export may load CoinGecko images through `GET /api/image-proxy`, limited to `coin-images.coingecko.com` and `assets.coingecko.com` (plus the creator avatar hosts). That path is for images only.
+
+### Caching
+
+**Browser** (`src/services/radarApi.ts`):
+
+- Memory cache plus `localStorage` keys prefixed with `nrr_cache_v5:`.
+- Fresh TTL: **5 minutes**.
+- Silent background refresh when a hit is older than **90 seconds**.
+- On failure, a cached payload can still be shown for up to **24 hours**.
+- Identical in-flight requests are deduped. Transient network and rate-limit errors retry after 1.5s, 3s, and 5s.
+
+**Express proxy** (`server.ts`):
+
+- In-memory cache, also written to `/tmp/narrative-radar-cache-v4.json`.
+- Solana ecosystem markets and the radar aggregate: **5 minutes**.
+- GeckoTerminal trending pools: **3 minutes**.
+- `Cache-Control: public, max-age=180` on `/api/radar`.
+- A stale server entry is returned if CoinGecko or GeckoTerminal fails.
+
+## Solana narrative methodology
+
+Sectors are not taken from a separate category market-cap feed. They are computed from the top 250 coins in CoinGecko’s `solana-ecosystem` category.
+
+1. Drop base and bridged majors from sector math: SOL, wrapped SOL, major stablecoins, wrapped BTC/ETH, and the other ids listed in `EXCLUDED_FROM_SECTORS_IDS` / `EXCLUDED_STABLE_SYMBOLS`. SOL can still appear on the price ticker.
+2. Match the remaining coins to ten sectors with curated CoinGecko ids, tickers, and a few name keywords in `SECTOR_MATCHERS`:
+
+| Sector | CoinGecko id used as the sector key | Scope label |
+| --- | --- | --- |
+| Solana Memes | `solana-meme-coins` | Solana-native list |
+| Pump.fun | `pump-fun` | Solana-native list |
+| AI Agents | `ai-agents` | Matched inside the Solana universe |
+| AI Memes | `ai-meme-coins` | Matched inside the Solana universe |
+| DePIN | `depin` | Matched inside the Solana universe |
+| RWA | `real-world-assets-rwa` | Matched inside the Solana universe |
+| Solana DeFi | `decentralized-finance-defi` | Matched inside the Solana universe |
+| Liquid Staking | `liquid-staking-tokens` | Matched inside the Solana universe |
+| Gaming | `gaming` | Matched inside the Solana universe |
+| Perpetuals | `decentralized-perpetuals` | Matched inside the Solana universe |
+
+3. A coin can land in more than one sector when it matches more than one list.
+4. Sector market cap is the sum of matched market caps. 24h volume is the sum of matched volumes.
+5. The 1H, 24H, 7D, 14D, 30D, and 1Y sector change is the **market-cap-weighted average** of constituent price changes. If those market caps are zero, the change is a simple average.
+6. The anomaly filter (on by default) drops extreme prints before that average is recomputed in the UI. Thresholds live on each window in `TIMEFRAMES` inside `src/utils/formatters.ts` (for example, 24H drops changes above +500% or below -95%).
+
+## Tech stack
+
+- React 19, TypeScript, Vite, Tailwind CSS 4
+- Express proxy (`server.ts`) for local development and any Node host
+- Optional Cloudflare Worker in `worker/` (its `/api/radar` handler is a separate, older category aggregator and is not what the Vite app uses today)
+- Lucide icons
+
+## Local development
 
 ```bash
-# Install dependencies
 npm install
-
-# Copy environment template
 cp .env.example .env
-# Optionally add your CoinGecko Demo/Pro key in .env:
-# COINGECKO_API_KEY="CG-..."
-# COINGECKO_API_TIER="demo"
-
-# Start Express proxy + Vite dev server on http://localhost:3000
 npm run dev
 ```
 
-### 2. Deploy the Cloudflare Worker Proxy (Keeps `COINGECKO_API_KEY` Secret)
+The app is served at `http://localhost:3000`. `COINGECKO_API_KEY` is optional. Leave `VITE_API_BASE_URL` empty to use the built-in `/api` proxy.
 
 ```bash
-cd worker
-npm install
-
-# Log in to Cloudflare
-npx wrangler login
-
-# Store your CoinGecko API key as an encrypted Worker secret
-npx wrangler secret put COINGECKO_API_KEY
-
-# Update ALLOWED_ORIGINS in worker/wrangler.toml to your GitHub Pages URL:
-# ALLOWED_ORIGINS = "https://<your-github-username>.github.io"
-
-# Deploy the Worker
-npm run deploy
+npm run lint    # tsc --noEmit
+npm run build   # vite build
 ```
 
-Copy the deployed Worker URL (for example, `https://narrative-rotation-radar-proxy.<subdomain>.workers.dev`).
-
-### 3. Deploy the Frontend to GitHub Pages
-
-1. Push this repository to GitHub (`main` branch).
-2. Open **Settings → Pages** in your GitHub repository and set **Source** to **GitHub Actions**.
-3. Open **Settings → Secrets and variables → Actions → Variables** and add:
-   - `VITE_API_BASE_URL` = `https://narrative-rotation-radar-proxy.<subdomain>.workers.dev`
-4. Trigger the **Deploy to GitHub Pages** workflow (or push a commit to `main`). The `.github/workflows/deploy.yml` workflow builds `dist/` with `VITE_BASE_PATH="./"` and publishes it to GitHub Pages.
-
----
-
-## Screenshots
-
-Save 2–4 captured screenshots from your live deployment into `docs/screenshots/` before hackathon submission:
-
-1. **Solana Sector Radar (24h Inflow/Outflow Bubble Map)** — `docs/screenshots/01-sector-radar.png`
-2. **Today's Rotation Card & Exported 1200×675 PNG** — `docs/screenshots/02-todays-rotation-png.png`
-3. **Sector Token Inspector (Filtered Solana SPL Tokens)** — `docs/screenshots/03-sector-tokens.png`
-4. **Solana Onchain DEX Pulse (GeckoTerminal Pools)** — `docs/screenshots/04-dex-pulse.png`
+Keep API keys in `.env` or in the host’s secret store. `.gitignore` ignores `.env*` and still allows `.env.example` to be committed. Do not prefix the CoinGecko key with `VITE_`.
