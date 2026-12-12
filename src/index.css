@@ -18,6 +18,7 @@
     --color-inflow: #34D399;
     --color-outflow: #F87171;
     --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 30px rgba(0, 0, 0, 0.35);
+    --ink-on-fill: #FFFFFF;
   }
 
   html[data-theme="dark"] {
@@ -36,6 +37,7 @@
     --color-inflow: #34D399;
     --color-outflow: #F87171;
     --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 30px rgba(0, 0, 0, 0.4);
+    --ink-on-fill: #FFFFFF;
   }
 
   html[data-theme="light"] {
@@ -54,6 +56,7 @@
     --color-inflow: #16A34A;
     --color-outflow: #DC2626;
     --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 20px rgba(0, 0, 0, 0.06);
+    --ink-on-fill: #0F172A;
   }
 
   html {
@@ -258,6 +261,11 @@
     color: #F4F4F5 !important;
   }
 
+  html[data-theme="light"] .theme-aware .solana-shimmer-title {
+    -webkit-text-fill-color: #0F172A !important;
+    color: #0F172A !important;
+  }
+
   .animate-cursor-blink {
     animation: none !important;
     opacity: 1 !important;
@@ -270,5 +278,273 @@
   .animate-ticker {
     animation: none !important;
   }
+}
+
+/*
+  Light mode only. Midnight and Dark keep the hardcoded terminal colors.
+  Welcome screen and brand marks sit outside .theme-aware, so they stay dark.
+*/
+html[data-theme="light"] .theme-aware {
+  color-scheme: light;
+}
+
+html[data-theme="light"] .theme-aware .micro-label {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .theme-aware .solana-shimmer-title {
+  background: linear-gradient(
+    90deg,
+    #0F172A 0%,
+    #6D28D9 28%,
+    #0F766E 50%,
+    #6D28D9 72%,
+    #0F172A 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .text-white,
+  .text-\[\#F4F4F5\],
+  .hover\:text-white:hover,
+  .hover\:text-\[\#F4F4F5\]:hover
+) {
+  color: #0F172A;
+}
+
+html[data-theme="light"] .theme-aware .group:hover .group-hover\:text-white {
+  color: #0F172A;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .text-\[\#D4D4D8\],
+  .hover\:text-\[\#D4D4D8\]:hover
+) {
+  color: #1E293B;
+}
+
+html[data-theme="light"] .theme-aware .text-\[\#A1A1AA\] {
+  color: #334155;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .text-\[\#8A8F98\],
+  .text-\[\#8A8A93\]
+) {
+  color: #475569;
+}
+
+html[data-theme="light"] .theme-aware .placeholder\:text-\[\#52525B\]::placeholder {
+  color: #64748B;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .text-\[\#34D399\],
+  .text-\[\#34D399\]\/85,
+  .text-\[\#10B981\]
+) {
+  color: #047857;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .text-\[\#F87171\],
+  .text-\[\#F87171\]\/85,
+  .text-\[\#EF4444\]
+) {
+  color: #B91C1C;
+}
+
+html[data-theme="light"] .theme-aware .text-\[\#F5B841\] {
+  color: #B45309;
+}
+
+html[data-theme="light"] .theme-aware .group:hover .group-hover\:text-\[\#F5B841\] {
+  color: #B45309;
+}
+
+html[data-theme="light"] .theme-aware .text-\[\#8DC63F\] {
+  color: #3F6212;
+}
+
+html[data-theme="light"] .theme-aware .text-\[\#14B8A6\] {
+  color: #0F766E;
+}
+
+html[data-theme="light"] .theme-aware .text-\[\#06B6D4\] {
+  color: #0E7490;
+}
+
+html[data-theme="light"] .theme-aware .text-\[\#A78BFA\] {
+  color: #6D28D9;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .bg-\[\#0A0A0B\],
+  .bg-\[\#111113\],
+  .bg-\[\#0C101A\]
+) {
+  background-color: #FFFFFF;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .bg-\[\#16161A\],
+  .bg-\[\#16161A\]\/60,
+  .bg-\[\#16161A\]\/80,
+  .bg-\[\#18181B\],
+  .hover\:bg-\[\#16161A\]:hover
+) {
+  background-color: #F1F5F9;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .bg-\[\#14161D\],
+  .bg-\[\#14161D\]\/70,
+  .bg-\[rgba\(10\,14\,23\,0\.7\)\]
+) {
+  background-color: #F8FAFC;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .bg-\[\#27272A\],
+  .bg-\[\#1F1F23\]
+) {
+  background-color: #E2E8F0;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .bg-white\/5,
+  .bg-white\/10,
+  .bg-white\/\[0\.02\],
+  .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
+  .bg-\[rgba\(255\,255\,255\,0\.02\)\],
+  .bg-\[rgba\(255\,255\,255\,0\.04\)\],
+  .hover\:bg-white\/5:hover,
+  .hover\:bg-white\/10:hover,
+  .hover\:bg-\[rgba\(255\,255\,255\,0\.05\)\]:hover
+) {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .bg-white\/\[0\.06\],
+  .bg-white\/\[0\.08\]
+) {
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .theme-aware .bg-\[\#8DC63F\]\/10 {
+  background-color: rgba(63, 98, 18, 0.12);
+}
+
+html[data-theme="light"] .theme-aware .border-\[\#8DC63F\]\/35 {
+  border-color: rgba(63, 98, 18, 0.55);
+}
+
+html[data-theme="light"] .theme-aware .border-\[\#1F1F23\] {
+  border-color: #E2E8F0;
+}
+
+html[data-theme="light"] .theme-aware :is(
+  .border-white\/5,
+  .border-white\/10,
+  .border-white\/\[0\.04\],
+  .border-white\/\[0\.06\],
+  .border-\[rgba\(255\,255\,255\,0\.06\)\],
+  .border-\[rgba\(255\,255\,255\,0\.07\)\],
+  .border-\[rgba\(255\,255\,255\,0\.08\)\],
+  .border-\[rgba\(255\,255\,255\,0\.1\)\],
+  .border-\[rgba\(255\,255\,255\,0\.12\)\],
+  .hover\:border-white\/10:hover,
+  .hover\:border-white\/20:hover,
+  .hover\:border-white\/30:hover,
+  .hover\:border-\[rgba\(255\,255\,255\,0\.18\)\]:hover
+) {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .theme-aware .divide-\[\#1F1F23\] > :not(:last-child) {
+  border-color: #E2E8F0;
+}
+
+html[data-theme="light"] .theme-aware .ring-\[\#0A0A0B\] {
+  --tw-ring-color: #E2E8F0;
+}
+
+html[data-theme="light"] .theme-aware .ring-white\/10 {
+  --tw-ring-color: rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#FFFFFF"] {
+  fill: #0F172A;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#D4D4D8"] {
+  fill: #334155;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#A1A1AA"] {
+  fill: #475569;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#34D399"] {
+  fill: #047857;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#F87171"] {
+  fill: #B91C1C;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#F5B841"] {
+  fill: #B45309;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#111113"] {
+  fill: #FFFFFF;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#16161A"] {
+  fill: #F8FAFC;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [fill="#27272A"] {
+  fill: #E2E8F0;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [stroke="#1F1F23"] {
+  stroke: #CBD5E1;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [stroke="#27272A"] {
+  stroke: #CBD5E1;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [stroke="#2E2E35"] {
+  stroke: #94A3B8;
+}
+
+html[data-theme="light"] .theme-aware .chart-canvas [stroke="#F5B841"] {
+  stroke: #B45309;
+}
+
+html[data-theme="light"] .theme-aware {
+  scrollbar-color: #CBD5E1 #F1F5F9;
+}
+
+html[data-theme="light"] .theme-aware::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+html[data-theme="light"] .theme-aware::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+html[data-theme="light"] .theme-aware::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }
 

@@ -265,7 +265,7 @@ export function SectorRadarMap({
                         ? {
                             borderColor: vm.color,
                             backgroundColor: `${vm.color}22`,
-                            color: '#FFFFFF',
+                            color: 'var(--ink-on-fill)',
                             boxShadow: `0 0 10px ${vm.color}35`,
                           }
                         : undefined
@@ -473,7 +473,7 @@ export function SectorRadarMap({
             </div>
           </div>
         ) : viewMode === 'radar' ? (
-          <div className="relative overflow-hidden rounded-[6px] border border-[#1F1F23] bg-[#0A0A0B] p-2">
+          <div className="chart-canvas relative overflow-hidden rounded-[6px] border border-[#1F1F23] bg-[#0A0A0B] p-2">
             {activeTooltipSector && (
               <div
                 aria-live="polite"
@@ -517,12 +517,12 @@ export function SectorRadarMap({
             >
               <defs>
                 <radialGradient id="glow-inflow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#34D399" stopOpacity="0.38" />
-                  <stop offset="100%" stopColor="#34D399" stopOpacity="0.06" />
+                  <stop offset="0%" stopColor="#34D399" stopOpacity={theme === 'light' ? 0.55 : 0.38} />
+                  <stop offset="100%" stopColor="#34D399" stopOpacity={theme === 'light' ? 0.16 : 0.06} />
                 </radialGradient>
                 <radialGradient id="glow-outflow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#F87171" stopOpacity="0.38" />
-                  <stop offset="100%" stopColor="#F87171" stopOpacity="0.06" />
+                  <stop offset="0%" stopColor="#F87171" stopOpacity={theme === 'light' ? 0.5 : 0.38} />
+                  <stop offset="100%" stopColor="#F87171" stopOpacity={theme === 'light' ? 0.14 : 0.06} />
                 </radialGradient>
               </defs>
 
@@ -558,7 +558,9 @@ export function SectorRadarMap({
 
                 const intensity = Math.min(1, Math.max(0.15, Math.abs(b.change ?? 0) / 15));
                 const fillColor = !hasData
-                  ? 'rgba(161, 161, 170, 0.08)'
+                  ? theme === 'light'
+                    ? 'rgba(100, 116, 139, 0.18)'
+                    : 'rgba(161, 161, 170, 0.08)'
                   : isSelected
                   ? 'rgba(245, 184, 65, 0.25)'
                   : isInflow
@@ -689,7 +691,7 @@ export function SectorRadarMap({
             </svg>
           </div>
         ) : viewMode === 'quadrant' ? (
-          <div className="relative overflow-hidden rounded-[6px] border border-[#1F1F23] bg-[#0A0A0B] p-2">
+          <div className="chart-canvas relative overflow-hidden rounded-[6px] border border-[#1F1F23] bg-[#0A0A0B] p-2">
             {activeTooltipSector && (
               <div
                 aria-live="polite"
@@ -746,10 +748,10 @@ export function SectorRadarMap({
               aria-label={`Short-term ${activePair.yTf} vs long-term ${activePair.xTf} rotation quadrant`}
             >
               {/* Quadrant Background Tints */}
-              <rect x={24} y={24} width={CENTER_X - 24} height={CENTER_Y - 24} fill="rgba(245, 184, 65, 0.03)" />
-              <rect x={CENTER_X} y={24} width={VIEW_W - 24 - CENTER_X} height={CENTER_Y - 24} fill="rgba(52, 211, 153, 0.04)" />
-              <rect x={24} y={CENTER_Y} width={CENTER_X - 24} height={VIEW_H - 24 - CENTER_Y} fill="rgba(248, 113, 113, 0.04)" />
-              <rect x={CENTER_X} y={CENTER_Y} width={VIEW_W - 24 - CENTER_X} height={VIEW_H - 24 - CENTER_Y} fill="rgba(161, 161, 170, 0.02)" />
+              <rect x={24} y={24} width={CENTER_X - 24} height={CENTER_Y - 24} fill={theme === 'light' ? 'rgba(180, 83, 9, 0.08)' : 'rgba(245, 184, 65, 0.03)'} />
+              <rect x={CENTER_X} y={24} width={VIEW_W - 24 - CENTER_X} height={CENTER_Y - 24} fill={theme === 'light' ? 'rgba(4, 120, 87, 0.08)' : 'rgba(52, 211, 153, 0.04)'} />
+              <rect x={24} y={CENTER_Y} width={CENTER_X - 24} height={VIEW_H - 24 - CENTER_Y} fill={theme === 'light' ? 'rgba(185, 28, 28, 0.08)' : 'rgba(248, 113, 113, 0.04)'} />
+              <rect x={CENTER_X} y={CENTER_Y} width={VIEW_W - 24 - CENTER_X} height={VIEW_H - 24 - CENTER_Y} fill={theme === 'light' ? 'rgba(71, 85, 105, 0.08)' : 'rgba(161, 161, 170, 0.02)'} />
 
               {/* Subtle grid */}
               {gridCols.map((gx) => (

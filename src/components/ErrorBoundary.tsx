@@ -48,7 +48,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#0A0A0B] px-4 text-[#F4F4F5]">
+        <div className="theme-aware flex min-h-screen items-center justify-center bg-[#0A0A0B] px-4 text-[#F4F4F5]">
           <div className="w-full max-w-md rounded-[6px] border border-[#1F1F23] bg-[#111113] p-6 text-center">
             <h1 className="text-base font-semibold text-[#F4F4F5]">
               Narrative Rotation Radar

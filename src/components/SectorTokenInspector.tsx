@@ -207,7 +207,7 @@ export function SectorTokenInspector({
                       ? {
                           borderColor: sectorThemeObj.hex,
                           backgroundColor: `${sectorThemeObj.hex}25`,
-                          color: '#FFFFFF',
+                          color: 'var(--ink-on-fill)',
                           boxShadow: `0 0 12px ${sectorThemeObj.hex}45`,
                         }
                       : {
